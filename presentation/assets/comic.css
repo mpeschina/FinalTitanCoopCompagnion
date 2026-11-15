@@ -217,12 +217,12 @@ div[class*="_lang_"][class*="_on"] .ft-flag-name { color: var(--ft-yellow); }
 .st-key-ft_charge_row [data-testid="stCheckbox"] label { gap: 8px; align-items: center; cursor: pointer; }
 .st-key-ft_charge_row [data-testid="stCheckbox"] label > div:first-of-type {
   width: 46px !important; height: 46px !important; border-radius: 50% !important; border: 3px solid #000 !important;
-  background: radial-gradient(circle at 35% 35%, #6b6b78, #2a2a32) !important; box-shadow: 3px 3px 0 #000; transition: transform .3s;
+  background: url("app/static/dice/charge.webp") center / cover no-repeat !important; box-shadow: 3px 3px 0 #000;
+  filter: grayscale(1) brightness(.7); transition: transform .3s, filter .3s;
 }
 .st-key-ft_charge_row [data-testid="stCheckbox"] label > div:first-of-type > div { opacity: 0; }
 .st-key-ft_charge_row [data-testid="stCheckbox"]:has(input:checked) label > div:first-of-type {
-  background: radial-gradient(circle at 35% 35%, #fff59a, var(--ft-yellow) 45%, var(--ft-purple)) !important;
-  box-shadow: 0 0 18px var(--ft-yellow), 3px 3px 0 #000; transform: rotateY(180deg);
+  filter: none; box-shadow: 0 0 18px var(--ft-yellow), 3px 3px 0 #000; transform: rotateY(360deg);
   animation: ft-glow 1.4s infinite;
 }
 .st-key-ft_charge_row [data-testid="stCheckbox"] p { font-family: var(--ft-head); letter-spacing: .06em; font-size: 1.05rem; }
@@ -417,9 +417,9 @@ body.ft-reduced .st-key-ft_charge_row.ft-roll-pulse { animation: none; box-shado
 .tok-uform { background: var(--ft-gold); color: #111; } .tok-team { background: #7a4b00; }
 .ft-tok.pop { animation: ft-pop .5s cubic-bezier(.34,1.8,.64,1); }
 .ft-chg-ind { position: absolute; right: -12px; bottom: -12px; z-index: 4; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #000;
-  display: flex; align-items: center; justify-content: center; font-size: 1.3rem; line-height: 1; background: radial-gradient(circle at 35% 35%, #6b6b78, #2a2a32);
-  box-shadow: 3px 3px 0 #000; filter: grayscale(1); transition: transform .4s; }
-.ft-chg-ind.on { background: radial-gradient(circle at 35% 35%, #fff59a, var(--ft-yellow) 45%, var(--ft-purple)); filter: none; animation: ft-glow 1.4s infinite; transform: rotateY(360deg); }
+  background: url("app/static/dice/charge.webp") center / cover no-repeat;
+  box-shadow: 3px 3px 0 #000; filter: grayscale(1) brightness(.7); transition: transform .4s, filter .4s; }
+.ft-chg-ind.on { filter: none; animation: ft-glow 1.4s infinite; transform: rotateY(360deg); }
 
 /* Life bar (fighting-game style) */
 .ft-lifebar { display: flex; align-items: center; gap: 10px; width: min(100%, 560px); margin: 0 auto; line-height: 1; }

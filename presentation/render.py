@@ -217,7 +217,7 @@ def badges_html(t: EnemyTitan, marks: Marks | None = None, lang: str = DEFAULT) 
 def arena_overlay(t: EnemyTitan, marks: Marks | None = None, lang: str = DEFAULT) -> str:
     fx, _ = _fx(marks, f"charge-{t.card_id}")
     chg = (f'<span class="ft-chg-ind{" on" if t.charged else ""}" data-fx="{fx}" '
-           f'data-fx-target="charge-{esc(t.card_id)}">&#9889;</span>')
+           f'data-fx-target="charge-{esc(t.card_id)}"></span>')
     return badges_html(t, marks, lang) + chg
 
 
