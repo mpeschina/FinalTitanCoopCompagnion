@@ -7,7 +7,28 @@ import streamlit as st
 
 from finaltitan.guide import LEVELS
 from finaltitan.setup import DIFFICULTIES, MAX_PLAYERS, GameSetup
-from ui import components, session
+from ui import autosave, components, session
+
+
+def _resume(entry: dict) -> None:
+    if autosave.resume(entry):
+        session.go("arena")
+    else:
+        st.session_state.autosave_error = True
+
+
+def _continue_buttons(tr) -> None:
+    """The newest unfinished games this browser autosaved: one tap continues one."""
+    entries = autosave.resumable()
+    if not entries:
+        return
+    with st.container(key="setup_continue"):
+        st.subheader(tr("autosave.title"))
+        for i, entry in enumerate(entries):
+            st.button(autosave.label(entry, tr), key=f"resume_{i}", on_click=_resume, args=(entry,),
+                      type="primary" if i == 0 else "secondary", width="stretch")
+        if st.session_state.pop("autosave_error", False):
+            st.error(tr("autosave.failed"))
 
 
 def render() -> None:
@@ -25,6 +46,7 @@ def render() -> None:
     st.write(tr("setup.intro"))
     if ss.stage == "play":
         st.info(tr("setup.in_progress"))
+    _continue_buttons(tr)
 
     left, right = st.columns(2)
     with left:

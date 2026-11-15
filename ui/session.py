@@ -16,6 +16,7 @@ from finaltitan.i18n import LANGS, Msg, pick_lang, render, t
 from finaltitan.setup import GameSetup, load_presets
 from finaltitan.state import GameState
 from presentation import fx
+from ui import autosave
 
 SAVE_VERSION = 3
 
@@ -44,6 +45,7 @@ def init() -> None:
     ss.setdefault("fx_cursor", len(ss.events))  # number of actions already turned into cues
     if "lang" not in ss:  # a manual choice is kept in the URL; otherwise the browser locale decides
         ss.lang = pick_lang(st.query_params.get("lang") or st.context.locale)
+    autosave.init()
 
 
 def lang() -> str:
@@ -182,6 +184,8 @@ def start_game() -> None:
     ss.stage = "play"
     ss.reveal_marker = 0
     ss.beginner_progress = None
+    ss.game_id = autosave.new_id()
+    autosave.decided()
     reset_fx()
 
 
@@ -194,18 +198,21 @@ def new_game() -> None:
     ss.stage = "setup"
     ss.reveal_marker = 0
     ss.beginner_progress = None
+    ss.game_id = None
+    autosave.decided()
     reset_fx()
     go("setup")
 
 
-def to_json() -> str:
+def to_json(compact: bool = False) -> str:
     ss = st.session_state
     return json.dumps(
-        {"version": SAVE_VERSION, "setup": ss.setup.to_dict(), "events": [a.to_dict() for a in ss.events]}, indent=1
+        {"version": SAVE_VERSION, "setup": ss.setup.to_dict(), "events": [a.to_dict() for a in ss.events]},
+        indent=None if compact else 1, separators=(",", ":") if compact else None,
     )
 
 
-def load_json(raw: bytes) -> str | None:
+def load_json(raw: bytes | str) -> str | None:
     """Loads a save file. Returns an error message, or None on success."""
     try:
         data = json.loads(raw)
@@ -222,6 +229,8 @@ def load_json(raw: bytes) -> str | None:
         return tr("save.invalid", err=exc)
     ss = st.session_state
     ss.setup, ss.events, ss.stage = setup, events, "play"
+    ss.game_id = autosave.new_id()  # a loaded file is a new line of play; autosave.resume keeps the old id
+    autosave.decided()
     ss.version += 1
     ss.reveal_marker = state.event_count
     reset_fx()

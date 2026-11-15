@@ -2,7 +2,7 @@
 import streamlit as st
 
 from presentation.theme import inject_theme
-from ui import arena_page, catalog_editor, draft_page, log_page, session, setup_page
+from ui import arena_page, autosave, catalog_editor, draft_page, log_page, session, setup_page
 
 st.set_page_config(page_title="Final Titan Co-op", page_icon="🗿", layout="wide")
 session.init()
@@ -19,3 +19,4 @@ if session.debug():
 st.session_state.pages = pages
 
 st.navigation(list(pages.values()), position="hidden").run()
+autosave.sync()  # after the page, so the save includes this run's actions

@@ -518,3 +518,71 @@ def test_expert_mode_hides_the_result_hint_but_beginner_keeps_it():
     assert "resolve the glowing icon" not in _markdown(expert)
     beginner = enemy_turn_page(roll, level="Beginner")
     assert "resolve the glowing icon" in _markdown(beginner)
+
+
+def _autosave_run(report_expr: str, pre=None):
+    """Runs a script that feeds autosave.handle_report a browser report, as the hidden component would."""
+    code = (
+        "import sys, json\n"
+        f"sys.path.insert(0, r'{ROOT}')\n"
+        "import streamlit as st\n"
+        "from ui import autosave, session\n"
+        "session.init()\n"
+        "st.session_state.pages = {}\n"
+        f"report = {report_expr}\n"
+        "if report is not None and not st.session_state.get('_fed'):\n"
+        "    st.session_state._fed = True\n"
+        "    autosave.handle_report(report)\n"
+    )
+    at = AppTest.from_string(code, default_timeout=60)
+    if pre:
+        pre(at)
+    return at.run()
+
+
+def _saved_game(at):
+    prepared(at)
+    at.session_state["game_id"] = "g1"
+
+
+def _report_with(current):
+    return ("{'current': %r, 'saves': [{'id': 'g1', 'saved_at': 0, 'meta': {'finished': False},"
+            " 'save': st.session_state.get('_save_json')}]}" % current)
+
+
+def _export_save(at):
+    """Puts a save file of the prepared game in session_state, then empties the session as a new one would be."""
+    import json
+
+    from finaltitan.setup import GameSetup
+
+    _saved_game(at)
+    setup = at.session_state["setup"]
+    at.session_state["_save_json"] = json.dumps({"version": 3, "setup": setup.to_dict(), "events": []})
+    at.session_state["setup"] = GameSetup()
+    at.session_state["stage"] = "setup"
+    at.session_state["game_id"] = None
+
+
+def test_autosave_restores_this_tabs_game_in_a_fresh_session():
+    at = _autosave_run(_report_with("g1"), pre=_export_save)
+    assert not at.exception, at.exception
+    assert at.session_state["stage"] == "play"
+    assert at.session_state["game_id"] == "g1"
+
+
+def test_autosave_offers_other_games_without_restoring_them():
+    at = _autosave_run(_report_with(None), pre=_export_save)
+    assert not at.exception, at.exception
+    assert at.session_state["stage"] == "setup"
+    assert [e["id"] for e in at.session_state["autosaves"]] == ["g1"]
+
+
+def test_autosave_never_replaces_a_game_already_running():
+    def pre(at):
+        _export_save(at)
+        prepared(at)
+        at.session_state["game_id"] = "other"
+    at = _autosave_run(_report_with("g1"), pre=pre)
+    assert not at.exception, at.exception
+    assert at.session_state["game_id"] == "other"
