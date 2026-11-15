@@ -125,7 +125,8 @@ div[class*="_lang_"][class*="_on"] .ft-flag-name { color: var(--ft-yellow); }
 [data-testid="stMarkdownContainer"] > [class^="ft-"] { margin-bottom: 0 !important; }
 .st-key-ft_fxhost, :has(> .st-key-ft_fxhost) { position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden; margin: 0 !important; }
 /* The autosave store (ui/autosave.py) has no UI. */
-.st-key-ft_autosave, :has(> .st-key-ft_autosave) { position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden; margin: 0 !important; }
+/* Only the element itself: its parent is the page's main block. */
+.st-key-ft_autosave { position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden; margin: 0 !important; }
 
 /* Mobile portrait: same DOM, different areas; the command pad sticks to the bottom. */
 @media (orientation: portrait) and (max-width: 820px) {
